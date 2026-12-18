@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.next/
+node_modules/
+*.tsbuildinfo
+next-env.d.ts
+convex/_generated/
+.DS_Store
+LendLoop-Preview.html
+coverage/

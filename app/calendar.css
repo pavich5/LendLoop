@@ -1,0 +1,154 @@
+.ll-calendar {
+  --cal-ink: var(--ink);
+  --cal-primary: var(--accent);
+  --cal-band: var(--pale);
+  --cal-height: 36px;
+  color: var(--cal-ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px 5px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.ll-calendar .ll-calendar-head,
+.ll-calendar .ll-calendar-foot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ll-calendar .ll-calendar-head strong {
+  flex: 1;
+  padding-left: 6px;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.ll-calendar button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  width: var(--cal-height);
+  height: var(--cal-height);
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.ll-calendar table {
+  table-layout: fixed;
+  border-spacing: 0 3px;
+  width: 100%;
+  text-align: center;
+  border-collapse: separate;
+}
+.ll-calendar th,
+.ll-calendar td {
+  color: inherit;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+.ll-calendar th {
+  height: 26px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.ll-calendar td {
+  line-height: 1;
+}
+.ll-calendar td button {
+  width: 100%;
+  max-width: 40px;
+}
+.ll-calendar td.ll-between {
+  background: var(--cal-band);
+}
+.ll-calendar td.ll-first {
+  background: linear-gradient(to right, transparent 50%, var(--cal-band) 50%);
+}
+.ll-calendar td.ll-last {
+  background: linear-gradient(to left, transparent 50%, var(--cal-band) 50%);
+}
+.ll-calendar button[aria-current="date"] {
+  color: var(--cal-primary);
+  box-shadow: inset 0 0 0 1px #909398;
+}
+.ll-calendar button:disabled,
+.ll-calendar button[aria-disabled="true"] {
+  opacity: 1;
+  color: #a2a5aa;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+.ll-calendar button[aria-disabled="true"] {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.ll-calendar button:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--cal-band);
+  color: var(--cal-primary);
+}
+.ll-calendar button.ll-selected,
+.ll-calendar button.ll-selected:hover:not(:disabled, [aria-disabled="true"]) {
+  color: white;
+  background-color: var(--cal-primary);
+  box-shadow: none;
+}
+.ll-calendar button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--cal-primary);
+  outline-offset: 1px;
+}
+.ll-calendar .ll-calendar-foot {
+  margin: 6px 4px 0;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  min-height: 40px;
+  font-size: 0.8125rem;
+  color: #54575c;
+  font-weight: 550;
+}
+.ll-calendar .ll-calendar-foot [role="status"] {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.ll-calendar button.ll-today,
+.ll-calendar .ll-calendar-foot button {
+  color: var(--cal-primary);
+  width: auto;
+  flex: none;
+  margin-right: -6px;
+  padding: 0 8px;
+  font-weight: 700;
+}
+.ll-calendar button.ll-today {
+  margin: 0;
+  font-size: 0.8125rem;
+  padding: 0 5px;
+}
+@media (max-width: 430px) {
+  .ll-calendar {
+    padding-inline: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-calendar button {
+    transition: none;
+  }
+}

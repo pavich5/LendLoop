@@ -1,0 +1,182 @@
+{
+  "name": "LendLoop • Overdue reminders",
+  "nodes": [
+    {
+      "id": "loop-0",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "loop-1",
+      "name": "Sign overdue query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction signed(route, id) {\n  if (!$env.CALLBACK_KEY || $env.CALLBACK_KEY.length < 32) throw Error('Missing callback key');\n  const body = JSON.stringify({route, time: Date.now(), id});\n  const signature = crypto.createHmac('sha256', $env.CALLBACK_KEY).update(body).digest('hex');\n  return {json: {body, signature}};\n}\nreturn [signed('due','')];"
+      },
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "id": "loop-2",
+      "name": "Find overdue loans",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CONVEX_SITE + '/automation/due' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Loop-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 6000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "loop-3",
+      "name": "Prepare each reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction signed(route, id) {\n  if (!$env.CALLBACK_KEY || $env.CALLBACK_KEY.length < 32) throw Error('Missing callback key');\n  const body = JSON.stringify({route, time: Date.now(), id});\n  const signature = crypto.createHmac('sha256', $env.CALLBACK_KEY).update(body).digest('hex');\n  return {json: {body, signature}};\n}\nconst ids = $input.first().json.ids;\nif (!Array.isArray(ids)) throw Error('Missing loan list');\nreturn ids.map(id => signed('remind',id));"
+      },
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "id": "loop-4",
+      "name": "Notify borrower and record delivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CONVEX_SITE + '/automation/remind' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Loop-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 6000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Sign overdue query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign overdue query": {
+      "main": [
+        [
+          {
+            "node": "Find overdue loans",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find overdue loans": {
+      "main": [
+        [
+          {
+            "node": "Prepare each reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare each reminder": {
+      "main": [
+        [
+          {
+            "node": "Notify borrower and record delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none"
+  }
+}

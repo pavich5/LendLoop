@@ -1,0 +1,49 @@
+{
+  "name": "LendLoop • Error log",
+  "nodes": [
+    {
+      "id": "loop-0",
+      "name": "Workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "loop-1",
+      "name": "Log incident",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const {workflow,execution}=$input.first().json;\nconst incident={workflow:workflow?.name,run:execution?.id,step:execution?.lastNodeExecuted};\nconsole.error('LendLoop delivery failed',incident);\nreturn [{json:incident}];"
+      },
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Workflow error": {
+      "main": [
+        [
+          {
+            "node": "Log incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  }
+}
